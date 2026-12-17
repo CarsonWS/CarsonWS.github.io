@@ -1,0 +1,41 @@
+---
+import Site from '../layouts/Site.astro';
+import Pitch from '../components/Pitch.astro';
+import ProfileLinks from '../components/ProfileLinks.astro';
+import Icon from '../components/Icon.astro';
+import Cards from '../components/Cards.astro';
+import Discipline from '../components/Discipline.astro';
+import p from '../config/profile.json';
+import {link,sections,all} from '../lib/work';
+const work=await all();
+const featured=work.filter(x=>x.data.featured);
+const articles=work.filter(x=>x.data.category==='writing').slice(0,3);
+---
+<Site title={p.headline} description={p.intro}>
+  <section class="hero">
+    <div class="wrap stage">
+      <div class="lead">
+        <div class="eyebrow">{p.displayName||'Soccer portfolio'}</div>
+        <h1>{p.headline.replace(' & ', ' &\u00a0')}<span>.</span></h1>
+        <p>{p.intro}</p>
+        <div class="actions"><a class="btn" href={link('work/')}>Explore all work <Icon/></a><a class="btn outline" href={link('about/')}>About me <Icon name="up" size={17}/></a></div>
+        <ProfileLinks/>
+      </div>
+      <Pitch/>
+    </div>
+  </section>
+  <div class="wrap home">
+    {featured.length>0 && <section class="block"><div class="heading"><h2>Featured work</h2><a href={link('work/')}>All work <Icon/></a></div><Cards items={featured}/></section>}
+    <section class="block">
+      <div class="heading"><h2>Explore by discipline</h2><a href={link('work/')}>View all work <Icon/></a></div>
+      <div class="disciplines">
+        {Object.entries(sections).map(([key,s])=><a href={link(key+'/')} class="tile">
+          <div class="illustration"><Discipline kind={key}/><Icon name="up" size={18}/></div>
+          <h3>{s.short}</h3>
+          <p>{s.description}</p>
+        </a>)}
+      </div>
+    </section>
+    {articles.length>0 && <section class="block"><div class="heading"><h2>Latest writing</h2><a href={link('writing/')}>All writing <Icon/></a></div><Cards items={articles}/></section>}
+  </div>
+</Site>

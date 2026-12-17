@@ -1,0 +1,55 @@
+name: Publish portfolio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    permissions:
+      contents: read
+      pages: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/configure-pages@v5
+        id: pages
+      - run: npm ci
+      - name: Validate, type check and build
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: |
+          npm run validate:content
+          npm run check
+          npm run build
+          npm run verify:site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - if: failure()
+        run: echo "::error::Portfolio build failed. Review the first failing step above."
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - if: failure()
+        run: echo "::error::Check Pages source, environment rules and permissions."

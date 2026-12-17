@@ -1,0 +1,8 @@
+---
+import {link} from '../lib/work';
+const {title,description,parent}=Astro.props;
+---
+<div class="intro"><div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><a href={link()}>Home</a>{parent && <><span>/</span><a href={link('work/')}>All work</a></>}<span>/</span>{title}</nav>
+<h1>{title}</h1><p>{description}</p>
+</div></div>

@@ -1,0 +1,22 @@
+---
+import type {Data} from '../lib/work';
+interface Props {chart:NonNullable<Data['chart']>}
+const {chart}=Astro.props;
+const max=Math.max(1,...chart.values.map(v=>v.value));
+---
+<figure class="chart">
+  <h3>{chart.title}</h3><figcaption>{chart.description}</figcaption>
+  <button aria-pressed="false">Sort by value</button>
+  <ol>{chart.values.map(({value,label},i)=><li data-value={value} data-order={i}>
+    <span>{label}</span><b>{value}{chart.unit}</b><div><i style={'width:'+value/max*100+'%'}></i></div>
+  </li>)}</ol>
+</figure>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.chart button').forEach(btn=>btn.onclick=()=>{
+    const list=btn.nextElementSibling!;
+    const sort=btn.getAttribute('aria-pressed')==='false';
+    btn.setAttribute('aria-pressed',String(sort));
+    btn.textContent=sort?'Restore original order':'Sort by value';
+    [...list.querySelectorAll('li')].sort((a,b)=>sort?Number(b.dataset.value)-Number(a.dataset.value):Number(a.dataset.order)-Number(b.dataset.order)).forEach(li=>list.append(li));
+  });
+</script>

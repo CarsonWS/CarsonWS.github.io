@@ -1,0 +1,9 @@
+---
+import Icon from './Icon.astro';
+const {src,title}=Astro.props;
+---
+<div class="document">
+  <div class="actions"><a class="btn" href={src} download>Download PDF <Icon name="download"/></a>
+    <a href={src} target="_blank" rel="noopener">Open in new tab <Icon name="up" size={16}/></a></div>
+  <object data={src} type="application/pdf" aria-label={title+' PDF preview'}><p>Preview unavailable. Use the PDF link above.</p></object>
+</div>

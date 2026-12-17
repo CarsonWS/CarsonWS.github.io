@@ -1,0 +1,7 @@
+---
+import Site from '../layouts/Site.astro';
+import {link} from '../lib/work';
+---
+<Site title="Page not found" description="Find your way back to the portfolio." noindex>
+<div class="wrap block"><p class="eyebrow">404</p><h1>Page not found</h1><p>This link may have changed or the work may no longer be public.</p><a class="btn" href={link('work/')}>Browse all work</a></div>
+</Site>

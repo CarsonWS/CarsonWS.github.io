@@ -1,0 +1,75 @@
+---
+import '@fontsource-variable/manrope/index.css';
+import '@fontsource-variable/inter/index.css';
+import '../styles/site.css';
+import {link,sections} from '../lib/work';
+import p from '../config/profile.json';
+import Icon from '../components/Icon.astro';
+import ProfileLinks from '../components/ProfileLinks.astro';
+interface Props {title:string; description:string; image?:string; article?:boolean; date?:string; updated?:string; noindex?:boolean}
+const {title,description,image=link('share.png'),article,date,updated,noindex}=Astro.props;
+const identity=p.displayName||p.brand;
+const pageTitle=title+' | '+identity;
+const canonical=new URL(Astro.url.pathname,Astro.site).href;
+const social=new URL(image,Astro.site).href;
+const nav=[['','Home'],['work/','All work'],...Object.entries(sections).map(([k,v])=>[k+'/',v.short]),['about/','About']];
+const schema={'@context':'https://schema.org','@type':article?'Article':Astro.url.pathname===link()?'WebSite':'WebPage',
+  headline:title, name:pageTitle, description, url:canonical, image:social, datePublished:date,dateModified:updated,
+  author:p.displayName?{'@type':'Person',name:p.displayName,url:new URL(link('about/'),Astro.site).href}:undefined};
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{pageTitle}</title><meta name="description" content={description}/>
+  {noindex ? <meta name="robots" content="noindex"/> : <link rel="canonical" href={canonical}/>}
+  <meta property="og:title" content={pageTitle}/><meta property="og:description" content={description}/>
+  <meta property="og:type" content={article?'article':'website'}/><meta property="og:url" content={canonical}/>
+  <meta property="og:image" content={social}/><meta property="og:site_name" content={identity}/>
+  <meta name="twitter:card" content="summary_large_image"/><meta name="theme-color" content="#091b30"/>
+  <link rel="icon" type="image/svg+xml" href={link('favicon.svg')}/>
+  <link rel="alternate" type="application/rss+xml" title={identity+' writing'} href={link('rss.xml')}/>
+  {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')} />}
+  <script is:inline>
+    let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    try { dark = (localStorage.getItem('theme') || (dark?'dark':'light'))==='dark' } catch {}
+    document.documentElement.dataset.theme = dark?'dark':'light';
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href={link()}><svg width="35" height="36" viewBox="0 0 34 36" fill="none" aria-hidden="true"><path fill="#5ce2c8" d="m1 9 17-9 15 8-17 9z"/><path fill="currentColor" d="m1 13 15 8 17-9v6l-17 9-15-8z"/><path fill="#5ce2c8" d="m1 23 15 8 8-4v5l-8 4-15-8z"/></svg>{p.brand}</a>
+  <nav id="nav" aria-label="Main">{nav.map(([path,name])=><a href={link(path)} aria-current={(path?Astro.url.pathname.startsWith(link(path)):Astro.url.pathname===link())?'page':undefined}>{name}</a>)}</nav>
+  <div class="tools">
+    <button id="theme" aria-label="Toggle dark mode" title="Switch color theme"><Icon name="moon" size={20}/><Icon name="sun" size={21}/></button>
+    <button id="menu" aria-label="Navigation menu" aria-expanded="false" aria-controls="nav"><Icon name="menu" size={23}/><Icon name="close" size={23}/></button>
+  </div>
+</div></header>
+<main id="main"><slot/></main>
+<footer><div class="wrap foot">
+  <div>© {new Date().getFullYear()} {identity}</div>
+  <ProfileLinks/>
+  <div class="links"><a href={link('work/')}>All work</a><a href={link('about/')}>About</a><a href={link('resume/')}>Résumé</a><a href={link('rss.xml')}>RSS</a></div>
+</div></footer>
+<script>
+  const root=document.documentElement, theme=document.querySelector('#theme')!, menu=document.querySelector('#menu')!;
+  function sync(){theme.setAttribute('aria-pressed',String(root.dataset.theme==='dark'))}
+  sync();
+  theme.addEventListener('click',()=>{
+    root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+    try{localStorage.setItem('theme',root.dataset.theme)}catch{}
+    sync();
+  });
+  function toggle(open:boolean){
+    menu.setAttribute('aria-expanded', String(open));
+    document.querySelector('#nav')!.classList.toggle('open',open);
+    if(open) document.querySelector<HTMLAnchorElement>('#nav a')?.focus();
+  }
+  menu.addEventListener('click',()=>toggle(menu.getAttribute('aria-expanded')!=='true'));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){toggle(false); (menu as HTMLButtonElement).focus()}
+  });
+  document.addEventListener('focusin',e=>{if(!(e.target as Element).closest('header'))toggle(false)});
+</script>
+</body></html>

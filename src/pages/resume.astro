@@ -1,0 +1,12 @@
+---
+import Site from '../layouts/Site.astro';
+import Intro from '../components/Intro.astro';
+import Pdf from '../components/Pdf.astro';
+import p from '../config/profile.json';
+import {asset,link,prettyDate} from '../lib/work';
+const {resume:r}=p;
+const description=r.summary || (r.file?'Professional background and qualifications.':'A public résumé is not yet available.');
+---
+<Site title="Résumé" {description}><Intro title="Résumé" {description}/>
+<div class="wrap block">{r.file?<>{r.updated && <p>Last updated {prettyDate(r.updated)}</p>}<Pdf src={asset('resume',r.file)} title="Résumé"/></>:<a class="btn" href={link('about/')}>About me →</a>}</div>
+</Site>

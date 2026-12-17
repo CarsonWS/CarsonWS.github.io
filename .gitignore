@@ -1,0 +1,31 @@
+# Ignore everything except reviewed project sources by default
+/*
+!/.gitignore
+!/.gitattributes
+!/package.json
+!/package-lock.json
+!/astro.config.mjs
+!/tsconfig.json
+!/README.md
+!/AGENTS.md
+!/docs/
+!/scripts/
+!/src/
+!/templates/
+!/.github/
+!/.nvmrc
+# Only the approval utility should stage new published content
+/src/content/*
+!/src/content/.gitkeep
+.env*
+*.pem
+*.key
+*.log
+*.tmp
+*.bak
+*.doc*
+*.pdf
+*.zip
+*~
+.DS_Store
+Thumbs.db

@@ -1,0 +1,7 @@
+{
+  "scouting": { "title": "Scouting & recruitment", "short": "Scouting", "description": "Player profiles, positional fit and recruitment strategy." },
+  "tactics": { "title": "Tactical & video analysis", "short": "Tactics", "description": "Match breakdowns, player movement and video analysis." },
+  "data": { "title": "Data analytics", "short": "Data", "description": "Statistical research, visualizations and comparisons." },
+  "writing": { "title": "Writing & research", "short": "Writing", "description": "Articles on soccer, player development and methodology." },
+  "projects": { "title": "Personal projects", "short": "Projects", "description": "Software, analytical tools and development case studies." }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "fieldwork-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.20.0 <25"
+  },
+  "scripts": {
+    "new:content": "node scripts/create.mjs",
+    "approve": "node scripts/approve.mjs",
+    "validate:content": "node scripts/prepare.mjs --validate",
+    "prepare:site": "node scripts/prepare.mjs",
+    "dev": "npm run prepare:site && astro dev --host 127.0.0.1 --port 4321",
+    "check": "astro check",
+    "build": "npm run prepare:site && astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4321",
+    "verify:site": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/manrope": "5.3.2",
+    "astro": "7.5.2",
+    "sharp": "0.35.6",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "playwright-core": "1.66.0",
+    "typescript": "6.0.3"
+  }
+}

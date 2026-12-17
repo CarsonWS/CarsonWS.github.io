@@ -1,0 +1,38 @@
+---
+import {asset,type Data} from '../lib/work';
+import Icon from './Icon.astro';
+interface Props {images:Data['graphics']; slug:string; compare?:boolean}
+const {images,slug,compare}=Astro.props;
+---
+<div class:list={['gallery',{compare}]}>
+  {images.map(image=>{
+    const src=asset(slug,image.file);
+    return <figure>
+      {image.title && <h3>{image.title}</h3>}
+      <a class="zoom" href={src} aria-label={'Enlarge '+image.alt}>
+        <img src={src+'.1440.webp'} srcset={src+'.640.webp 640w, '+src+'.1440.webp 1440w'} sizes="(max-width: 800px) 92vw, 800px" alt={image.alt} loading="lazy"/>
+        <Icon name="expand"/>
+      </a>
+      <figcaption>{image.caption} {image.credit && <span> · {image.credit}</span>}
+      {image.download && <a href={src} download>Download original <Icon name="download" size={15}/></a>}</figcaption>
+    </figure>
+  })}
+</div>
+<script>
+  const dialog=document.createElement('dialog');
+  dialog.setAttribute('aria-label','Full resolution image');
+  dialog.innerHTML='<div><button>Zoom in</button><button>Close</button></div><section><img alt=""></section>';
+  document.body.append(dialog);
+  const img=dialog.querySelector('img')!, [zoom,close]=dialog.querySelectorAll('button');
+  function toggle(full:boolean){
+    img.classList.toggle('full',full);
+    zoom.textContent=full?'Fit image':'Zoom in';
+  }
+  zoom.onclick=()=>toggle(!img.classList.contains('full'));
+  close.onclick=()=>dialog.close();
+  document.querySelectorAll<HTMLAnchorElement>('.zoom').forEach(a=>a.onclick=e=>{
+    e.preventDefault(); toggle(false);
+    img.src=a.href; img.alt=a.querySelector('img')!.alt;
+    dialog.showModal();
+  });
+</script>

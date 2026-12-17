@@ -1,0 +1,26 @@
+---
+import {asset,type Data} from '../lib/work';
+interface Props {clip:Data['videos'][number];slug:string}
+const {clip:v,slug}=Astro.props;
+const youtube=v.kind==='youtube';
+const source=v.kind==='link'?v.src:youtube?'https://www.youtube.com/watch?v='+v.src+'&t='+v.start:'https://vimeo.com/'+v.src+'#t='+v.start+'s';
+const embed=youtube?'https://www.youtube-nocookie.com/embed/'+v.src+'?start='+v.start:'https://player.vimeo.com/video/'+v.src+'?dnt=1#t='+v.start+'s';
+---
+<figure class="clip">
+  {v.kind==='local'?<video controls preload="metadata" playsinline src={asset(slug,v.src)+'#t='+v.start} aria-label={v.caption}>
+      {v.captions && <track kind="captions" src={asset(slug,v.captions)} srclang="en" label="English" default/>}
+    </video>:<>
+    {v.kind!=='link' && <button data-embed={embed} class="btn" data-title={v.caption}>Load {youtube?'YouTube':'Vimeo'} video</button>}
+    <a href={source} rel="noopener">View original source</a>
+  </>}
+  <figcaption>{v.start>0 && <span>{Math.floor(v.start/60)}:{String(v.start%60).padStart(2,'0')} · </span>}{v.caption} {v.credit}</figcaption>
+  {v.explanation && <p>{v.explanation}</p>}
+</figure>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-embed]').forEach(b=>b.onclick=()=>{
+    const frame=document.createElement('iframe');
+    frame.src=b.dataset.embed!;frame.title=b.dataset.title!;
+    frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+    b.replaceWith(frame);
+  });
+</script>
