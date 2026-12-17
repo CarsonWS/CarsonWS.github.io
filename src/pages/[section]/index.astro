@@ -1,12 +1,20 @@
 ---
 import Site from '../../layouts/Site.astro';
 import Library from '../../components/Library.astro';
-import Intro from '../../components/Intro.astro';
-import {all,sections,section} from '../../lib/work';
+import {all,sections,section,parentSection,link} from '../../lib/work';
+
 export function getStaticPaths(){
   return Object.entries(sections).map(([id,s])=>({params:{section:id},props:s}));
 }
 const {title,description}=Astro.props;
-const category=Astro.params.section;
+const archive=Astro.params.section;
+const items=(await all()).filter(({data})=>archive==='scouting'?
+  parentSection(section(data))==='scouting':section(data)===archive);
 ---
-<Site {title} {description}><Intro {title} {description} parent/><Library items={(await all()).filter(x=>section(x.data)===category)} category={category}/></Site>
+<Site {title} {description}>
+  <div class="wrap page">
+    {(archive==='data'||archive==='tactics') && <a class="back" href={link('scouting/')}>← {sections.scouting.title}</a>}
+    <h1>{title}</h1>
+    <Library {items} {archive}/>
+  </div>
+</Site>

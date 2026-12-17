@@ -1,16 +1,21 @@
 ---
 import Site from '../layouts/Site.astro';
-import Intro from '../components/Intro.astro';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import p from '../config/profile.json';
-import {asset,link} from '../lib/work';
+import {asset} from '../lib/work';
 const groups:[string,string[]][]=[['Professional interests',p.interests],['Education',p.education],['Soccer background',p.soccerBackground],['Experience',p.experience],['Technical skills',p.technicalSkills],['Analytical skills',p.analyticalSkills],['Career interests',p.careerInterests]];
 ---
-<Site title="About" description={p.intro}><Intro title={p.displayName||'About me'} description={p.intro}/>
-<div class="wrap block profile">
-  {p.photo && <img width="220" alt={p.displayName||'Profile portrait'} src={asset('profile',p.photo)+'.640.webp'}/>}
-  {p.bio && <p>{p.bio}</p>}
-  <ProfileLinks/>
-  {groups.map(([heading,items])=>items.length>0 && <section><h2>{heading}</h2><ul>{items.map(item=><li>{item}</li>)}</ul></section>)}
-  <a class="btn" href={link('work/')}>Explore all work →</a>
-</div></Site>
+<Site title="About" description={p.bio||p.intro}>
+  <div class="wrap page">
+    <div class="profile">
+      <h1>About me</h1>
+      {p.photo && <img width="220" alt={p.displayName} src={asset('profile',p.photo)+'.640.webp'}/>}
+      <p>I’m {p.displayName}. {p.bio||p.intro}</p>
+      {groups.map(([heading,items])=>items.length>0 && <section>
+        <h2>{heading}</h2>
+        <ul>{items.map(item=><li>{item}</li>)}</ul>
+      </section>)}
+      <ProfileLinks/>
+    </div>
+  </div>
+</Site>

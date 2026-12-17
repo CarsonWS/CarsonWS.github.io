@@ -7,7 +7,7 @@ import Pdf from '../../components/Pdf.astro';
 import Chart from '../../components/Chart.astro';
 import Clip from '../../components/Clip.astro';
 import p from '../../config/profile.json';
-import {section,sections,link,asset,all,related,prettyDate,type Work} from '../../lib/work';
+import {section,sections,parentSection,categoryLabel,link,asset,all,related,prettyDate,type Work} from '../../lib/work';
 export async function getStaticPaths(){
   const items=await all();
   return items.map(item=>({params:{section:section(item.data),slug:item.data.slug},props:{item,others:related(item,items)}}));
@@ -15,23 +15,28 @@ export async function getStaticPaths(){
 interface Props {item:Work;others:Work[]}
 const {item,others}=Astro.props;
 const d=item.data;
+const parent=parentSection(section(d));
+const wide=parent==='scouting' || Boolean(d.pdf || d.chart || d.demo || d.comparison || d.graphics.length || d.videos.length);
 const {Content,headings}=await render(item);
+const contents=headings.filter(h=>h.depth<=3);
 const minutes=Math.max(1,Math.ceil((item.body||'').split(/\s+/).length/220));
 const facts=[['Subject',d.subject],['Player',d.player],['Club',d.club],['Competition',d.competition],['Position',d.position],['Analysis period',d.period],['Status',d.status],['Technologies',d.technologies.join(', ')]].filter(row=>row[1]);
 const groups:[string,string[]][]=[['Key findings',d.findings],['Strengths',d.strengths],['Development areas',d.development]];
 ---
 <Site title={d.title} description={d.description} image={d.cover?asset(d.slug,d.cover.file)+'.1440.webp':undefined} date={d.date} updated={d.updated} article>
-<div class="wrap block">
-  <article>
-    <nav class="crumb" aria-label="Breadcrumb"><a href={link('work/')}>All work</a> / <a href={link(section(d)+'/')}>{sections[section(d)].title}</a></nav>
-    {d.type && <div class="eyebrow">{d.type}</div>}
+<div class="wrap page">
+  <article class:list={{wide}}>
+    <header class="article-head">
+    <a class="back" href={link(parent+'/')}>← {sections[parent].title}</a>
+    {(d.type || parent==='scouting') && <p class="meta">{d.type||categoryLabel(d)}</p>}
     <h1>{d.title}</h1>
     <p class="standfirst">{d.subtitle||d.description}</p>
-    <div class="byline">{p.displayName||p.brand} · <time datetime={d.date}>{prettyDate(d.date)}</time> · {minutes} min read {d.updated && ' · Updated '+prettyDate(d.updated)}</div>
+    <div class="meta">{p.displayName} · <time datetime={d.date}>{prettyDate(d.date)}</time>{parent==='writing' && ' · '+minutes+' min read'}{d.updated && d.updated!==d.date && ' · Updated '+prettyDate(d.updated)}</div>
+    </header>
     {d.cover && <Gallery images={[d.cover]} slug={d.slug}/>}
     {facts.length>0 && <dl>{facts.map(([key,value])=><div><dt>{key}</dt><dd>{value}</dd></div>)}</dl>}
-    <div class="links">{d.repository && <a href={d.repository}>GitHub repository ↗</a>}{d.demo && <a href={d.demo}>Interactive demo ↗</a>}</div>
-    {d.toc && headings.length>0 && <nav class="note" aria-label="Table of contents"><strong>On this page</strong>{headings.filter(h=>h.depth<=3).map(h=><a href={'#'+h.slug}>{h.text}</a>)}</nav>}
+    {(d.repository || d.demo) && <div class="links">{d.repository && <a href={d.repository}>GitHub repository ↗</a>}{d.demo && <a href={d.demo}>Interactive demo ↗</a>}</div>}
+    {d.toc && contents.length>0 && <nav class="note" aria-label="Table of contents"><strong>On this page</strong>{contents.map(h=><a href={'#'+h.slug}>{h.text}</a>)}</nav>}
     <div class="prose"><Content/></div>
     {d.methodology && <aside class="note"><strong>Methodology</strong><p>{d.methodology}</p></aside>}
     {groups.map(([label,items])=>items.length>0 && <section><h2>{label}</h2><ul>{items.map(x=><li>{x}</li>)}</ul></section>)}
@@ -42,9 +47,8 @@ const groups:[string,string[]][]=[['Key findings',d.findings],['Strengths',d.str
     {[['Interpretation',d.interpretation],['Tactical fit',d.tacticalFit],['Recruitment implications',d.recruitmentImplications]].map(([title,text])=>text && <section><h2>{title}</h2><p>{text}</p></section>)}
     {d.sources.length>0 && <section><h2>Sources</h2><ol>{d.sources.map(s=><li>{s.url?<a href={s.url}>{s.label}</a>:s.label}</li>)}</ol></section>}
     {d.pdf && <Pdf src={asset(d.slug,d.pdf)} title={d.title}/>}
-    <div class="links">{d.tags.map(t=><span class="badge">{t}</span>)}</div>
   </article>
-  {others.length>0 && <section class="block"><h2>Related work</h2><Cards items={others}/></section>}
+  {others.length>0 && <section class="collection"><h2>Related work</h2><Cards items={others}/></section>}
 </div>
 <script>
   document.querySelectorAll<HTMLTableElement>('article table').forEach(table=>{

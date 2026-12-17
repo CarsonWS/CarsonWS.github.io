@@ -49,14 +49,12 @@ for(const relative of paths){
 if(!validate){
   const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const svg=`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
-    <rect width="1200" height="630" fill="#091c30"/>
-    <g transform="rotate(-23 940 270)" stroke="#398687" stroke-width="4" fill="none">
-    <rect x="720" y="10" width="620" height="400"/><circle cx="1030" cy="210" r="60"/>
-    <path d="M1030 10v400 M720 90h100v240H720 M770 225l128-124 110 200z" fill="#164652"/>
-    <g fill="#69e6cc" stroke="none"><circle cx="770" cy="225" r="14"/><circle cx="898" cy="101" r="14"/><circle cx="1008" cy="301" r="14"/></g></g>
-    <g font-family="sans-serif" font-weight="bold"><text x="84" y="120" fill="#69e6cc" font-size="44">${escape(profile.brand)}</text>
-    <text x="84" y="336" fill="white" font-size="78">Soccer scouting</text>
-    <text x="84" y="432" fill="white" font-size="78">&amp; analysis.</text></g></svg>`;
+    <rect width="1200" height="630" fill="#F7F6F2"/>
+    <g font-family="Georgia, Times New Roman, DejaVu Serif, serif">
+      <text x="96" y="300" fill="#292B27" font-size="106">${escape(profile.displayName)}</text>
+      <text x="98" y="390" fill="#56634E" font-size="48" font-style="italic">${escape(profile.headline)}</text>
+    </g>
+  </svg>`;
   await sharp(Buffer.from(svg)).png().toFile(output+'/share.png');
 }
 console.log((ids.size-2)+' approved entries and '+paths.size+' approved files.');

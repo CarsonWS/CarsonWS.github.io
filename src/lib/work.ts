@@ -7,6 +7,19 @@ export type Work = CollectionEntry<'work'>;
 export type Data = Work['data'];
 export const link=(path='')=>import.meta.env.BASE_URL.replace(/\/$/,'')+'/'+path.replace(/^\//,'');
 export const section=(d:Data)=>categories[d.category as keyof typeof categories] as Section;
+// Keep the original per-entry routes, even when several archives share a menu item.
+export const analysisSections = ['scouting', 'tactics', 'data'];
+export const parentSection = (key:Section):Section => analysisSections.includes(key) ? 'scouting' : key;
+export const analysisGroups = {
+  scouting:'Scouting Reports', tactics:'Tactical & Video Analysis',
+  video:'Tactical & Video Analysis', data:'Data Analysis', recruitment:'Recruitment Research'
+};
+export const analysisGroup = (d:Data) => analysisGroups[d.category as keyof typeof analysisGroups];
+export const labels = {
+  scouting:'Scouting', recruitment:'Recruitment', tactics:'Tactical analysis',
+  video:'Video analysis', data:'Data visualization', writing:'Writing', projects:'Project'
+};
+export const categoryLabel = (d:Data) => labels[d.category as keyof typeof labels];
 export const route=(d:Data)=>link(section(d)+'/'+d.slug+'/');
 export const asset=(slug:string,name:string)=>link('media/'+slug+'/'+name);
 export const prettyDate=(date:string)=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});

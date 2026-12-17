@@ -1,26 +1,29 @@
 ---
-import {asset,route,sections,section,prettyDate,type Work} from '../lib/work';
-import Icon from './Icon.astro';
-import Discipline from './Discipline.astro';
-interface Props {items:Work[]}
-const {items}=Astro.props;
+import {asset,route,prettyDate,categoryLabel,analysisGroup,type Work} from '../lib/work';
+
+interface Props {items:Work[]; searchable?:boolean; library?:boolean}
+const {items,searchable=false,library=false}=Astro.props;
+const Heading=library?'h2':'h3';
 ---
-<div class="cards">
-{items.map(({data:d})=>{
-  const kind=section(d);
-  const cover=d.cover && asset(d.slug,d.cover.file);
-  return <a class="card" href={route(d)} data-entry={JSON.stringify({
-    category:sections[kind].title, subject:d.subject, player:d.player, club:d.club, competition:d.competition,
-    position:d.position,topic:d.topics,year:d.date.slice(0,4),skill:d.skills,status:d.status,
-    title:d.title,tags:d.tags, description:d.description,type:d.type||d.category,featured:d.featured,date:d.date
-  })}>
-    <div class="card-img">{cover?<img loading="lazy" src={cover+'.640.webp'} alt={d.cover?.alt}/>:<Discipline kind={kind}/>}</div>
-    <div class="card-body">
-      <small>{sections[kind].short} · <time datetime={d.date}>{prettyDate(d.date)}</time></small>
-      <h3>{d.title} <Icon name="up" size={17}/></h3>
-      <p>{d.description}</p>
-      {d.status && <span class="badge">{d.status}</span>}
-    </div>
-  </a>
-})}
-</div>
+<ul class="entries">
+  {items.map(({data:d})=>{
+    const category=categoryLabel(d);
+    const cover=d.cover && asset(d.slug,d.cover.file);
+    const fields=searchable ? {
+      category, subject:d.subject, player:d.player, club:d.club, competition:d.competition,
+      position:d.position, topic:d.topics, year:d.date.slice(0,4), skill:d.skills, status:d.status,
+      title:d.title, tags:d.tags, description:d.description, type:d.type||d.category,
+      featured:d.featured, date:d.date
+    }:undefined;
+    return <li data-group={library?analysisGroup(d):undefined} data-category={library?category:undefined} data-entry={fields && JSON.stringify(fields)}>
+      <a class="entry" href={route(d)}>
+        <div>
+          <div class="meta">{category} <span aria-hidden="true">·</span> <time datetime={d.date}>{prettyDate(d.date)}</time>{d.status && <> · {d.status}</>}</div>
+          <Heading>{d.title}</Heading>
+          {d.description!==d.title && <p>{d.description}</p>}
+        </div>
+        {cover && <img loading="lazy" src={cover+'.640.webp'} alt={d.cover?.alt}/>}
+      </a>
+    </li>
+  })}
+</ul>

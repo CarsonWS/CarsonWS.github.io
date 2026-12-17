@@ -1,6 +1,6 @@
-# Fieldwork
+# Carson Sberna
 
-A soccer scouting and analysis portfolio built with Astro, TypeScript and Markdown. The static site runs without accounts, analytics, paid services or a database. Fonts are served locally. The diagrams are original illustrations, unrelated to any player or match.
+A soccer scouting and analysis portfolio built with Astro, TypeScript and Markdown. The static site runs without accounts, analytics, paid services or a database. Fonts are served locally. The homepage shows up to five manually ordered selections and the five most recent remaining entries. Empty sections stay hidden.
 
 ## Start here
 

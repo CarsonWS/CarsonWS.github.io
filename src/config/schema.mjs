@@ -32,6 +32,7 @@ export const entry = z.strictObject({
   category:z.enum(Object.keys(categories)), type:optional,
   date, updated:date.optional(), period:optional,
   draft:z.boolean().default(true), approved:z.boolean().default(false), featured:z.boolean().default(false),
+  featuredOrder:z.number().int().positive().optional(),
   tags:list, skills:list, topics:list, subject:optional, player:optional, club:optional,
   competition:optional, position:optional, status:z.enum(statuses).optional(),
   repository:https.optional(), demo:https.optional(), technologies:list,

@@ -1,41 +1,35 @@
 ---
 import Site from '../layouts/Site.astro';
-import Pitch from '../components/Pitch.astro';
-import ProfileLinks from '../components/ProfileLinks.astro';
 import Icon from '../components/Icon.astro';
 import Cards from '../components/Cards.astro';
-import Discipline from '../components/Discipline.astro';
 import p from '../config/profile.json';
-import {link,sections,all} from '../lib/work';
+import {link,all} from '../lib/work';
+
 const work=await all();
-const featured=work.filter(x=>x.data.featured);
-const articles=work.filter(x=>x.data.category==='writing').slice(0,3);
+// all() already orders ties and unranked entries by newest first.
+const rank=(item:typeof work[number])=>item.data.featuredOrder ?? Number.MAX_SAFE_INTEGER;
+const selected=work.filter(x=>x.data.featured).sort((a,b)=>rank(a)-rank(b)).slice(0,5);
+const recent=work.filter(x=>!selected.includes(x)).slice(0,5);
 ---
 <Site title={p.headline} description={p.intro}>
-  <section class="hero">
-    <div class="wrap stage">
-      <div class="lead">
-        <div class="eyebrow">{p.displayName||'Soccer portfolio'}</div>
-        <h1>{p.headline.replace(' & ', ' &\u00a0')}<span>.</span></h1>
-        <p>{p.intro}</p>
-        <div class="actions"><a class="btn" href={link('work/')}>Explore all work <Icon/></a><a class="btn outline" href={link('about/')}>About me <Icon name="up" size={17}/></a></div>
-        <ProfileLinks/>
-      </div>
-      <Pitch/>
-    </div>
-  </section>
   <div class="wrap home">
-    {featured.length>0 && <section class="block"><div class="heading"><h2>Featured work</h2><a href={link('work/')}>All work <Icon/></a></div><Cards items={featured}/></section>}
-    <section class="block">
-      <div class="heading"><h2>Explore by discipline</h2><a href={link('work/')}>View all work <Icon/></a></div>
-      <div class="disciplines">
-        {Object.entries(sections).map(([key,s])=><a href={link(key+'/')} class="tile">
-          <div class="illustration"><Discipline kind={key}/><Icon name="up" size={18}/></div>
-          <h3>{s.short}</h3>
-          <p>{s.description}</p>
-        </a>)}
+    <section class="intro" aria-labelledby="name">
+      <h1 id="name">{p.displayName}</h1>
+      <p class="headline"><em>{p.headline}</em></p>
+      <p class="summary">{p.intro}</p>
+      <div class="actions">
+        <a class="about-link" href={link('about/')}>More about me <Icon size={18}/></a>
+        {p.resume.file && <a class="about-link" href={link('resume/')}>Résumé <Icon size={18}/></a>}
       </div>
     </section>
-    {articles.length>0 && <section class="block"><div class="heading"><h2>Latest writing</h2><a href={link('writing/')}>All writing <Icon/></a></div><Cards items={articles}/></section>}
+    {selected.length>0 && <section class="collection">
+      <h2>Selected Work</h2>
+      <Cards items={selected}/>
+    </section>}
+    {recent.length>0 && <section class="collection">
+      <h2>Recent Work</h2>
+      <Cards items={recent}/>
+    </section>}
+    {work.length>0 && <a class="archive-link" href={link('work/')}>All work <Icon size={18}/></a>}
   </div>
 </Site>

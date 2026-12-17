@@ -1,8 +1,11 @@
 ---
 import Site from '../layouts/Site.astro';
 import Library from '../components/Library.astro';
-import Intro from '../components/Intro.astro';
 import {all} from '../lib/work';
-const title='All work', description='Explore scouting, tactical analysis, data, writing and personal projects.';
 ---
-<Site {title} {description}><Intro {title} {description}/><Library items={await all()}/></Site>
+<Site title="All work" description="The complete archive of scouting, analysis, writing and projects.">
+  <div class="wrap page">
+    <h1>All work</h1>
+    <Library items={await all()}/>
+  </div>
+</Site>

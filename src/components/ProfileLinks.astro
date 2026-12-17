@@ -2,6 +2,9 @@
 import p from '../config/profile.json';
 import {link} from '../lib/work';
 import Icon from './Icon.astro';
-const links=[['LinkedIn',p.linkedin],['GitHub',p.github],['Contact',p.contact],['Résumé',p.resume.file?link('resume/'):'']].filter(x=>x[1]);
+const links=[['LinkedIn',p.linkedin],['GitHub',p.github],['Contact',p.contact],['Résumé',p.resume.file?link('resume/'):'']].filter(([,href])=>href);
 ---
-{links.length>0 && <div class="links">{links.map(([name,href])=><a href={href}>{name} <Icon name="up" size={15}/></a>)}</div>}
+{links.length>0 && <div class="links">{links.map(([name,href])=>{
+  const external=href.startsWith('https:');
+  return <a {href} target={external?'_blank':undefined} rel={external?'noopener noreferrer':undefined}>{name}{external && <><Icon name="up" size={15}/><span class="sr-only"> (opens in a new tab)</span></>}</a>
+})}</div>}

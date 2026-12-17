@@ -1,73 +1,97 @@
 ---
-import {type Work,link,sections} from '../lib/work';
+import {type Work,link,categoryLabel,analysisGroup,analysisGroups} from '../lib/work';
 import Cards from './Cards.astro';
-import Icon from './Icon.astro';
-import {statuses} from '../config/schema.mjs';
-interface Props {items:Work[]; category?:string}
-const {items,category}=Astro.props;
-const fields=['category','subject','player','club','competition','position','topic','year','skill','status'];
-const values=(field:string):string[]=>{
-  if(field==='category') return Object.values(sections).map(s=>s.title);
-  if(field==='status') return statuses;
-  return [...new Set(items.flatMap(({data})=>field==='year'?[data.date.slice(0,4)]:field==='topic'?data.topics:field==='skill'?data.skills:[data[field as 'subject']]).filter(Boolean) as string[])].sort();
-};
+interface Props {items:Work[]; archive?:string}
+const {items,archive}=Astro.props;
+const categories=[...new Set(items.map(x=>categoryLabel(x.data)))].sort();
+const populated=new Set(items.map(x=>analysisGroup(x.data)));
+const groups=archive==='scouting'
+  ? [...new Set(Object.values(analysisGroups))].filter(group=>populated.has(group)) : [];
+const grouped=groups.length>1;
+const simple=archive!=='scouting' && items.length>=4 && categories.length>1;
+const advanced=items.length>=12;
+const fields=['subject','player','club','competition','position','topic','year','skill','status'] as const;
+const facets=advanced ? fields.map(field=>{
+  const values=items.flatMap<string>(({data:d})=>{
+    if(field==='year') return [d.date.slice(0,4)];
+    if(field==='topic') return d.topics;
+    if(field==='skill') return d.skills;
+    const value=d[field];
+    return value ? [value] : [];
+  });
+  return {field, values:[...new Set(values)].sort()};
+}).filter(f=>f.values.length>0) : [];
 ---
-<div class="wrap block library">
-  <form role="search">
-    <div class="searchbar">
-      <label class="search"><Icon name="search"/><input type="search" aria-label="Search work" placeholder="Search titles, topics, tags…" /></label>
-      <button class="control" id="filters" aria-expanded="false" aria-controls="facets" type="button"><Icon name="filters"/> Filters</button>
-      <select id="sort" aria-label="Sort work"><option>Most recent</option><option>Oldest</option><option>Featured work</option><option>Alphabetical</option></select>
-    </div>
-    <div id="facets" hidden>
-      {fields.filter(f=>f!=='category'||!category).map(f=><label>{f==='status'?'Project status':f==='skill'?'Skills':f}
-        <select name={f}><option value="">Any</option>{values(f).map(v=><option>{v}</option>)}</select>
-      </label>)}
-    </div>
-    <div class="result"><span aria-live="polite" id="count">{items.length} {items.length===1?'entry':'entries'}</span><button type="reset">Reset filters</button></div>
-  </form>
-  <Cards items={items}/>
-  <div class="empty" hidden={items.length>0}>
-    <Icon name="pitch" size={42}/>
-    {items.length?<><h2>No matching work</h2><p>Try another keyword or reset the filters.</p></>:<>
-      <h2>{category?'No entries in this discipline yet':'No published work yet'}</h2>
-      <p>{category?'Published work in this discipline will appear here.':'This library will bring together scouting, analysis, writing and projects.'}</p>
-      <a href={link(category?'work/':'about/')}>{category?'Browse all work':'Explore my interests'} <Icon/></a>
-    </>}
-  </div>
+<div class="library">
+  {(grouped||simple||advanced) && <form role="search" aria-label="Find work">
+    {grouped && <div class="categories" role="group" aria-label="Filter by category">
+      {['All',...groups].map((name,i)=><button type="button" value={i?name:''} aria-pressed={i===0}>{name}</button>)}
+    </div>}
+    {simple && <label>Category
+      <select name="category"><option value="">All categories</option>{categories.map(c=><option>{c}</option>)}</select>
+    </label>}
+    {advanced && <details>
+      <summary>Search and filter</summary>
+      <div class="facets">
+        <label>Search<input type="search" placeholder="Titles, topics, tags"/></label>
+        <label>Sort by<select id="sort"><option>Most recent</option><option>Oldest</option><option>Featured work</option><option>Alphabetical</option></select></label>
+        {facets.map(({field,values})=><label>{field==='status'?'Project status':field==='skill'?'Skills':field}
+          <select name={field}><option value="">Any</option>{values.map(v=><option>{v}</option>)}</select>
+        </label>)}
+      </div>
+    </details>}
+    <div role="status" class:list={['filter-status',{'sr-only':grouped && !advanced}]}></div>
+    <button type="reset" hidden>Reset</button>
+  </form>}
+  {items.length?<Cards {items} searchable={advanced} library/>:<p class="empty">No published entries yet.</p>}
+  {archive==='writing' && items.length>0 && <a class="archive-link" href={link('rss.xml')}>RSS feed</a>}
 </div>
 <script>
-  const form=document.querySelector('form')!, grid=document.querySelector('.library .cards')!;
-  const input=form.querySelector('input')!, sort=form.querySelector('select')!;
-  const facets=document.getElementById('facets')!, toggle=document.getElementById('filters')!;
-  const cards=[...grid.querySelectorAll<HTMLElement>('.card')].map(el=>{
-    const data=JSON.parse(el.dataset.entry!);
-    return {el,data,search:Object.values(data).flat().join(' ').toLowerCase()};
-  });
-  toggle.onclick=()=>{facets.hidden=!facets.hidden;toggle.setAttribute('aria-expanded',String(!facets.hidden))};
-  function update(){
-    const words=input.value.toLowerCase().trim().split(/\s+/);
-    const filters=[...facets.querySelectorAll('select')].filter(s=>s.value);
-    cards.sort(({data:a},{data:b})=>{
-      const recent=b.date.localeCompare(a.date);
-      switch(sort.selectedIndex){
-        case 1:return -recent;
-        case 2:return Number(b.featured)-Number(a.featured)||recent;
-        case 3:return a.title.localeCompare(b.title);
-        default:return recent;
-      }
-    });
-    let count=0;
-    for(const {data,el,search} of cards){
-      el.hidden=!(words.every(w=>search.includes(w)) && filters.every(s=>[data[s.name]].flat().includes(s.value)));
-      if(!el.hidden)count++;
-      grid.append(el);
+  const form=document.querySelector<HTMLFormElement>('.library form');
+  if(form){
+    const list=document.querySelector<HTMLUListElement>('.library .entries')!;
+    const input=form.querySelector('input');
+    const buttons=[...form.querySelectorAll<HTMLButtonElement>('.categories button')];
+    function selectGroup(active:HTMLButtonElement){
+      for(const button of buttons) button.setAttribute('aria-pressed',String(button===active));
     }
-    document.querySelector<HTMLElement>('.library .empty')!.hidden=count>0;
-    document.getElementById('count')!.textContent=count+(count===1?' entry':' entries')+(filters.length?' · '+filters.length+' filters active':'');
+    for(const button of buttons) button.onclick=()=>{selectGroup(button);update()};
+    const sort=form.querySelector<HTMLSelectElement>('#sort');
+    const status=form.querySelector<HTMLElement>('[role=status]')!;
+    const reset=form.querySelector<HTMLButtonElement>('button[type=reset]')!;
+    const entries=[...list.querySelectorAll('li')].map(el=>{
+      const data=el.dataset.entry?JSON.parse(el.dataset.entry):{category:el.dataset.category};
+      return {el,data,search:Object.values(data).flat().join(' ').toLowerCase()};
+    });
+    function update(){
+      const group=buttons.find(button=>button.getAttribute('aria-pressed')==='true')?.value;
+      const query=input?.value.trim().toLowerCase()||'';
+      const words=query.split(/\s+/);
+      const filters=[...form!.querySelectorAll<HTMLSelectElement>('select[name]')].filter(s=>s.value);
+      if(sort) entries.sort(({data:a},{data:b})=>{
+        const recent=b.date.localeCompare(a.date);
+        switch(sort.selectedIndex){
+          case 1:return -recent;
+          case 2:return Number(b.featured)-Number(a.featured)||recent;
+          case 3:return a.title.localeCompare(b.title);
+          default:return recent;
+        }
+      });
+      let count=0;
+      for(const {data,el,search} of entries){
+        el.hidden=!!group && el.dataset.group!==group ||
+          !words.every(w=>search.includes(w)) ||
+          !filters.every(s=>[data[s.name]].flat().includes(s.value));
+        if(!el.hidden) count++;
+        if(sort) list.append(el);
+      }
+      reset.hidden=!query && !filters.length && !sort?.selectedIndex;
+      status.textContent=reset.hidden && !group?'':!count?'No matching work':count+(count===1?' result':' results');
+    }
+    form.oninput=update;
+    // The browser restores default controls after dispatching the reset event.
+    form.onreset=()=>{if(buttons.length) selectGroup(buttons[0]);setTimeout(update,0)};
+    form.onsubmit=e=>e.preventDefault();
+    window.addEventListener('pageshow',update);
   }
-  form.oninput=update;
-  form.onreset=()=>queueMicrotask(update);
-  form.onsubmit=e=>e.preventDefault();
-  window.addEventListener('pageshow',update);
 </script>
