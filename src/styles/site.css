@@ -124,7 +124,7 @@ footer.wrap { color: var(--muted); padding: 1.6rem 0 1.9rem; border-top: 1px sol
 
 /* Personal introduction */
 .home { padding-block: clamp(3.5rem, 9vh, 6.5rem) var(--space) }
-.intro { max-width: 46rem }
+.intro { max-width: 54rem }
 .intro h1 {
   font-size: clamp(3.1rem, 5.25vw, 4.5rem);
   line-height: 1.08;
@@ -143,7 +143,7 @@ footer.wrap { color: var(--muted); padding: 1.6rem 0 1.9rem; border-top: 1px sol
   line-height: 1.8;
   letter-spacing: -.008em;
 }
-.summary { max-width: 35em; margin-top: 1.75rem; text-wrap: pretty }
+.summary { margin-top: 1.75rem; text-wrap: balance }
 .about-link, .archive-link, .links a, .actions a, .back {
   display: inline-flex;
   align-items: center;
@@ -158,6 +158,8 @@ footer.wrap { color: var(--muted); padding: 1.6rem 0 1.9rem; border-top: 1px sol
   border-bottom: 1px solid var(--sage);
 }
 .profile { max-width: var(--reading) }
+.profile > p { max-width: 38em; text-indent: 1.5em; text-align: left }
+.profile > p + p { margin-top: 1.1em }
 .profile img { margin-bottom: 1.5rem }
 .profile section, .links { margin-top: 2rem }
 .links, .actions { gap: 1.5rem; flex-wrap: wrap }
