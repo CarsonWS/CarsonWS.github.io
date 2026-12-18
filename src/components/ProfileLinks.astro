@@ -1,10 +1,16 @@
 ---
 import p from '../config/profile.json';
-import {link} from '../lib/work';
+import {resumeUrl} from '../lib/work';
 import Icon from './Icon.astro';
-const links=[['LinkedIn',p.linkedin],['GitHub',p.github],['Contact',p.contact],['Résumé',p.resume.file?link('resume/'):'']].filter(([,href])=>href);
+const links=[['LinkedIn',p.linkedin],['GitHub',p.github],['Contact',p.contact]].filter(([,href])=>href);
 ---
-{links.length>0 && <div class="links">{links.map(([name,href])=>{
-  const external=href.startsWith('https:');
-  return <a {href} target={external?'_blank':undefined} rel={external?'noopener noreferrer':undefined}>{name}{external && <><Icon name="up" size={15}/><span class="sr-only"> (opens in a new tab)</span></>}</a>
-})}</div>}
+{(resumeUrl || links.length>0) && <div class="links">
+  {resumeUrl && <>
+    <a href={resumeUrl} target="_blank" rel="noopener">View Résumé <Icon name="up" size={15}/><span class="sr-only"> (PDF, opens in a new tab)</span></a>
+    <a href={resumeUrl} download>Download Résumé <Icon name="download" size={15}/></a>
+  </>}
+  {links.map(([name,href])=>{
+    const external=href.startsWith('https:');
+    return <a {href} target={external?'_blank':undefined} rel={external?'noopener noreferrer':undefined}>{name}{external && <><Icon name="up" size={15}/><span class="sr-only"> (opens in a new tab)</span></>}</a>
+  })}
+</div>}

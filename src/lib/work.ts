@@ -1,5 +1,6 @@
 import {getCollection, type CollectionEntry} from 'astro:content';
 import sections from '../config/sections.json';
+import {resume} from '../config/profile.json';
 import {categories} from '../config/schema.mjs';
 export {sections};
 export type Section = keyof typeof sections;
@@ -22,6 +23,7 @@ export const labels = {
 export const categoryLabel = (d:Data) => labels[d.category as keyof typeof labels];
 export const route=(d:Data)=>link(section(d)+'/'+d.slug+'/');
 export const asset=(slug:string,name:string)=>link('media/'+slug+'/'+name);
+export const resumeUrl=resume.file ? asset('resume',resume.file) : '';
 export const prettyDate=(date:string)=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
 export async function all(){
   return (await getCollection('work',({data})=>data.approved===true && data.draft===false))

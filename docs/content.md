@@ -78,6 +78,16 @@ For later edits, prepare changes privately first. Apply approved edits to `src/c
 
 ## Profile and résumé
 
-All personal details in `src/config/profile.json` are public. Keep unapproved details elsewhere. Use double quotes and no trailing commas. Change displayName, headline, intro, bio, interests, education, experience, soccerBackground, technicalSkills, analyticalSkills and careerInterests here. Use arrays of quoted strings for lists. Use full HTTPS addresses for linkedin, github and contact, or a professional mailto link for contact. The header and About page link to LinkedIn in a new tab. Once a public résumé file is configured, links appear on Home and About and lead to the preview and download. Empty values hide optional fields.
+All personal details in `src/config/profile.json` are public. Keep unapproved details elsewhere. Use double quotes and no trailing commas. Change displayName, headline, intro, bio, interests, education, experience, soccerBackground, technicalSkills, analyticalSkills and careerInterests here. Use arrays of quoted strings for lists. Use full HTTPS addresses for linkedin, github and contact, or a professional mailto link for contact. The header and About page link to LinkedIn in a new tab. When a reviewed PDF is configured, Home and About open it directly in a new tab. About also offers a download. Empty values hide optional fields.
 
-For a photo, put a reviewed image in `assets/profile/`, set photo to its filename and explicitly stage the file. For a résumé, review a separate redacted copy, including document metadata. Copy it to `assets/resume/resume.pdf`. Under resume set file to resume.pdf, updated to YYYY-MM-DD and summary to optional public text. Run `git add -f -- assets/resume/resume.pdf` and `git add -- src/config/profile.json` after previewing. Empty the file field and remove the tracked PDF to withdraw it.
+For a photo, put a reviewed image in `assets/profile/`, set photo to its filename and explicitly stage the file.
+
+### Update the résumé
+
+1. Save your latest Word document in `local/intake/`. Ask Codex “Prepare my updated résumé locally, keep the public address, and show me the PDF and website before publishing.” This is the only file you need to supply.
+2. Preserve the original. On a private copy, replace the phone and email with the configured LinkedIn link. Remove comments, revision history, document properties, hidden text and private links. Flag specific locations and recurring schedules for review. Export locally to a one-page PDF and check the visible layout, extracted text, metadata and actual link targets.
+3. Use the exact path `assets/resume/Carson_Sberna_Resume.pdf` for the cleaned copy. Set `resume.file` in `src/config/profile.json` to `Carson_Sberna_Resume.pdf` once. Later updates replace that file in place. Change `resume.updated` only when a revision date is known, using YYYY-MM-DD. No page edits are needed.
+4. Restart `npm run dev` to refresh the generated media. Review the [local PDF](http://127.0.0.1:4321/media/resume/Carson_Sberna_Resume.pdf), Home, About, download and [embedded preview](http://127.0.0.1:4321/resume/).
+5. Only after approval, stage the reviewed PDF with `git add -f -- assets/resume/Carson_Sberna_Resume.pdf` and stage the profile if edited with `git add -- src/config/profile.json`. Follow the [publishing guide](deployment.md). Verify the [permanent PDF](https://carsonws.github.io/media/resume/Carson_Sberna_Resume.pdf) after deployment. Never stage the Word original or intermediate files.
+
+To withdraw the résumé, empty `resume.file`, remove the tracked PDF and publish those changes. Previous copies may remain in public history.

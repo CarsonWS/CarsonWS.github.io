@@ -16,6 +16,12 @@ The seven templates map to category folders under src/content. Group scouting, r
 
 Verify original sources, permissions, licenses, attribution and private metadata. Prefer an authorized source link when uncertain. Never download restricted match footage. Provide descriptive alt text, explanations, captions, methods and source links. Do not include sensitive information in logs, screenshots, structured data, search, feeds or Git history.
 
+## Résumé updates
+
+Use the latest user-designated DOCX in local/intake/ only as a private source. Preserve its bytes and work locally on a separate copy. Keep its one-page formatting and substantive wording. Replace email and phone with the configured LinkedIn hyperlink. Remove metadata, hidden text, tracked changes, comments and private link targets. Flag exact locations, recurring schedules and other privacy concerns before publication. Compare the rendered PDF and extracted text to the source.
+
+Keep the approved filename assets/resume/Carson_Sberna_Resume.pdf and permanent route /media/resume/Carson_Sberna_Resume.pdf. Set resume.file in src/config/profile.json to that filename and keep the /resume/ viewer working. Use the shared resumeUrl for direct Home and About links and the About download. Show the local PDF and preview for explicit approval before staging. Force-add only that exact reviewed PDF, keep DOCX files out of Git, and verify the deployed PDF matches the approved bytes. See docs/content.md.
+
 ## Release
 
 Only after explicit entry approval use the approval utility to copy reviewed content. Stage individual reviewed paths. Never blanket force-add. Check git status, staged diff, binary files and commit identity before committing. Builds must reject unapproved public sources. Check npm run validate:content, npm run check, npm run build and npm run verify:site. Consolidate relevant checks, include browser checks when available, and rerun only affected checks after fixes.

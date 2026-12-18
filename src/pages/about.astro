@@ -2,7 +2,7 @@
 import Site from '../layouts/Site.astro';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import p from '../config/profile.json';
-import {asset,link} from '../lib/work';
+import {asset,resumeUrl} from '../lib/work';
 const groups:[string,string[]][]=[['Professional interests',p.interests],['Education',p.education],['Soccer background',p.soccerBackground],['Experience',p.experience],['Technical skills',p.technicalSkills],['Analytical skills',p.analyticalSkills],['Career interests',p.careerInterests]];
 ---
 <Site title="About" description={p.aboutDescription}>
@@ -13,8 +13,8 @@ const groups:[string,string[]][]=[['Professional interests',p.interests],['Educa
       {p.bio.map(paragraph=><p>{paragraph.split(/(LinkedIn|résumé)/u).map(part=>{
         if(part==='LinkedIn' && p.linkedin)
           return <a href={p.linkedin} target="_blank" rel="noopener noreferrer">{part}</a>;
-        if(part==='résumé' && p.resume.file)
-          return <a href={link('resume/')}>{part}</a>;
+        if(part==='résumé' && resumeUrl)
+          return <a href={resumeUrl} target="_blank" rel="noopener" aria-label="résumé (PDF, opens in a new tab)">{part}</a>;
         return part;
       })}</p>)}
       {groups.map(([heading,items])=>items.length>0 && <section>

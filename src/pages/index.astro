@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
 import Cards from '../components/Cards.astro';
 import p from '../config/profile.json';
-import {link,all} from '../lib/work';
+import {link,all,resumeUrl} from '../lib/work';
 
 const work=await all();
 // all() already orders ties and unranked entries by newest first.
@@ -18,8 +18,8 @@ const recent=work.filter(x=>!selected.includes(x)).slice(0,5);
       <p class="headline"><em>{p.headline}</em></p>
       <p class="summary">{p.intro}</p>
       <div class="actions">
-        <a class="about-link" href={link('about/')}>More about me <Icon size={18}/></a>
-        {p.resume.file && <a class="about-link" href={link('resume/')}>Résumé <Icon size={18}/></a>}
+        <a class="about-link" href={link('about/')}>More About Me <Icon size={18}/></a>
+        {resumeUrl && <a class="about-link" href={resumeUrl} target="_blank" rel="noopener" aria-label="Résumé (PDF, opens in a new tab)">Résumé <Icon name="up" size={18}/></a>}
       </div>
     </section>
     {selected.length>0 && <section class="collection">
