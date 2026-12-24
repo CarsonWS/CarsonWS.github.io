@@ -311,3 +311,22 @@ object { height: 78dvh; background: var(--paper); color-scheme: light }
   .library form > label select { width: 100%; margin: 0 }
   footer.wrap { padding-block: 1.25rem }
 }
+
+/* Embedded editorial graphics: retain the surrounding reading column, but give evidence room. */
+article.wide .prose > .article-inline-figure {
+  max-width: 100%; margin: 1.7rem auto .65rem; width: 100%;
+}
+.article-inline-figure img {display:block; width:100%; height:auto; background:white; border-radius:3px}
+.article-inline-figure .inline-enlarge {display:block; border:0; text-decoration:none}
+.article-inline-figure .inline-enlarge:focus-visible {outline: 2px solid var(--accent); outline-offset:4px}
+article.wide .prose > .article-inline-caption {color: var(--muted);font-size:.83rem;line-height:1.45;margin:.35rem auto 1rem;width:100%;max-width:100%}
+.premium-grid {background:white;padding:clamp(.4rem,1.3vw,1.2rem);border-radius:3px}
+.premium-grid > img {width:min(100%,860px);margin-inline:auto}
+.premium-row {display:grid;gap:clamp(.65rem,1.3vw,1.4rem);align-items:start;margin-block:1rem}
+.premium-row-two {grid-template-columns:repeat(2,minmax(0,1fr));max-width:66.7%;margin-inline:auto}
+.premium-row-three {grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px) {
+  .premium-row-two,.premium-row-three {grid-template-columns:1fr;max-width:100%}
+  .premium-grid > img {width:100%}
+  .premium-grid {padding:.3rem}
+}

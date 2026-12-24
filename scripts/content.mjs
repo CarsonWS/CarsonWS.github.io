@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {parse} from 'yaml';
+import {mediaMarker} from './inline-media.mjs';
 import {entry, picture} from '../src/config/schema.mjs';
 
 export function readEntry(path) {
@@ -19,6 +20,12 @@ export function folder(file) {
   return picture.safeParse(file).success ? 'images' : file.endsWith('.pdf') ? 'pdfs' : 'videos';
 }
 export function checkPublic({data:d,body}) {
+  if(d.inlineMedia) {
+    const markers=body.split('\n').map(mediaMarker).filter(Boolean);
+    const used=markers.flatMap(m=>{if(m.slug!==d.slug)throw Error('Inline media slug mismatch');return m.files;});
+    if(new Set(used).size!==used.length || used.length!==d.graphics.length || used.some(f=>!d.graphics.some(g=>g.file===f)))
+      throw Error('Inline media markers must match reviewed graphic files exactly.');
+  }
   if(!d.approved || d.draft) throw Error('Move unapproved work to local/drafts before building.');
   if(d.description.startsWith('Replace this sentence') || !body.replace(/<!--[^]*?-->|^#.*$/gm,'').trim())
     throw Error('Finish the template and summary before approval.');

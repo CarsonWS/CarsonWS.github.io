@@ -6,6 +6,7 @@ import Gallery from '../../components/Gallery.astro';
 import Pdf from '../../components/Pdf.astro';
 import Chart from '../../components/Chart.astro';
 import Clip from '../../components/Clip.astro';
+import {renderInlineArticle} from '../../../scripts/inline-media.mjs';
 import p from '../../config/profile.json';
 import {section,sections,parentSection,categoryLabel,link,asset,all,related,prettyDate,type Work} from '../../lib/work';
 export async function getStaticPaths(){
@@ -31,16 +32,16 @@ const groups:[string,string[]][]=[['Key findings',d.findings],['Strengths',d.str
     {(d.type || parent==='scouting') && <p class="meta">{d.type||categoryLabel(d)}</p>}
     <h1>{d.title}</h1>
     <p class="standfirst">{d.subtitle||d.description}</p>
-    <div class="meta">{p.displayName} · <time datetime={d.date}>{prettyDate(d.date)}</time>{parent==='writing' && ' · '+minutes+' min read'}{d.updated && d.updated!==d.date && ' · Updated '+prettyDate(d.updated)}</div>
+    <div class="meta">{d.exactByline ? d.exactByline : <>{p.displayName} · <time datetime={d.date}>{prettyDate(d.date)}</time>{parent==='writing' && ' · '+minutes+' min read'}{d.updated && d.updated!==d.date && ' · Updated '+prettyDate(d.updated)}</>}</div>
     </header>
     {d.cover && <Gallery images={[d.cover]} slug={d.slug}/>}
     {facts.length>0 && <dl>{facts.map(([key,value])=><div><dt>{key}</dt><dd>{value}</dd></div>)}</dl>}
     {(d.repository || d.demo) && <div class="links">{d.repository && <a href={d.repository}>GitHub repository ↗</a>}{d.demo && <a href={d.demo}>Interactive demo ↗</a>}</div>}
     {d.toc && contents.length>0 && <nav class="note" aria-label="Table of contents"><strong>On this page</strong>{contents.map(h=><a href={'#'+h.slug}>{h.text}</a>)}</nav>}
-    <div class="prose"><Content/></div>
+    {d.inlineMedia ? <div class="prose" set:html={renderInlineArticle(item.body||'',d.slug,d.graphics,asset)}/> : <div class="prose"><Content/></div>}
     {d.methodology && <aside class="note"><strong>Methodology</strong><p>{d.methodology}</p></aside>}
     {groups.map(([label,items])=>items.length>0 && <section><h2>{label}</h2><ul>{items.map(x=><li>{x}</li>)}</ul></section>)}
-    {d.graphics.length>0 && <Gallery images={d.graphics} slug={d.slug}/>}
+    {d.graphics.length>0 && !d.inlineMedia && <Gallery images={d.graphics} slug={d.slug}/>}
     {d.comparison && <Gallery images={d.comparison} compare slug={d.slug}/>}
     {d.chart && <Chart chart={d.chart}/>}
     {d.videos.map(clip=><Clip {clip} slug={d.slug}/>)}

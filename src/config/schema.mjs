@@ -43,6 +43,7 @@ export const entry = z.strictObject({
   methodology:optional, interpretation:optional, findings:list, strengths:list, development:list,
   tacticalFit:optional, recruitmentImplications:optional, toc:z.boolean().default(false),
   sources:z.array(z.strictObject({label:string, url:https.optional()})).default([]),
+  inlineMedia:z.boolean().default(false), exactByline:optional,
   related:z.array(slug).default([])
 }).superRefine((v,c)=>{
   const issue = message=>c.addIssue({code:'custom',message});
