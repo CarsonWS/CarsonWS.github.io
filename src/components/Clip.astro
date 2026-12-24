@@ -9,10 +9,12 @@ const embed=youtube?'https://www.youtube-nocookie.com/embed/'+v.src+'?start='+v.
 <figure class="clip">
   {v.kind==='local'?<video controls preload="metadata" playsinline src={asset(slug,v.src)+'#t='+v.start} aria-label={v.caption}>
       {v.captions && <track kind="captions" src={asset(slug,v.captions)} srclang="en" label="English" default/>}
+      Your browser does not support embedded video. Open the video below.
     </video>:<>
     {v.kind!=='link' && <button data-embed={embed} class="btn" data-title={v.caption}>Load {youtube?'YouTube':'Vimeo'} video</button>}
     <a href={source} rel="noopener">View original source</a>
   </>}
+  {v.kind==='local' && <a class="video-direct" href={asset(slug,v.src)} target="_blank" rel="noopener">Open video in new tab</a>}
   <figcaption>{v.start>0 && <span>{Math.floor(v.start/60)}:{String(v.start%60).padStart(2,'0')} · </span>}{v.caption} {v.credit}</figcaption>
   {v.explanation && <p>{v.explanation}</p>}
 </figure>

@@ -9,7 +9,7 @@ export function getStaticPaths(){
 const {title,description}=Astro.props;
 const archive=Astro.params.section;
 const items=(await all()).filter(({data})=>archive==='scouting'?
-  parentSection(section(data))==='scouting':section(data)===archive);
+  parentSection(section(data))==='scouting':section(data)===archive || (archive==='writing' && data.alsoWriting));
 ---
 <Site {title} {description}>
   <div class="wrap page">

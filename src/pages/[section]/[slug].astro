@@ -44,10 +44,12 @@ const groups:[string,string[]][]=[['Key findings',d.findings],['Strengths',d.str
     {d.graphics.length>0 && !d.inlineMedia && <Gallery images={d.graphics} slug={d.slug}/>}
     {d.comparison && <Gallery images={d.comparison} compare slug={d.slug}/>}
     {d.chart && <Chart chart={d.chart}/>}
+    {d.pdf && d.alsoWriting && <section class="scout-report"><h2>Scouting report</h2><Pdf src={asset(d.slug,d.pdf)} title={d.title}/></section>}
+    {d.videos.length>0 && d.alsoWriting && <h2>Video analysis</h2>}
     {d.videos.map(clip=><Clip {clip} slug={d.slug}/>)}
     {[['Interpretation',d.interpretation],['Tactical fit',d.tacticalFit],['Recruitment implications',d.recruitmentImplications]].map(([title,text])=>text && <section><h2>{title}</h2><p>{text}</p></section>)}
     {d.sources.length>0 && <section><h2>Sources</h2><ol>{d.sources.map(s=><li>{s.url?<a href={s.url}>{s.label}</a>:s.label}</li>)}</ol></section>}
-    {d.pdf && <Pdf src={asset(d.slug,d.pdf)} title={d.title}/>}
+    {d.pdf && !d.alsoWriting && <Pdf src={asset(d.slug,d.pdf)} title={d.title}/>}
   </article>
   {others.length>0 && <section class="collection"><h2>Related work</h2><Cards items={others}/></section>}
 </div>

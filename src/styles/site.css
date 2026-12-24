@@ -330,3 +330,12 @@ article.wide .prose > .article-inline-caption {color: var(--muted);font-size:.83
   .premium-grid > img {width:100%}
   .premium-grid {padding:.3rem}
 }
+
+/* Mobile PDF viewers may not support embedded objects; keep both explicit actions available. */
+.pdf-mobile { display:none }
+.video-direct { font-size:.92rem; margin-block:.35rem }
+.scout-report .document { margin-block: .65rem 1.8rem }
+@media(max-width:760px) {
+  .document object { display:none }
+  .pdf-mobile { display:block; color:var(--muted); font-size:.92rem }
+}
